@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coral Space — Your space grows as you do.</title>
+    <link rel="stylesheet" href="/css/coral.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════════════════ -->
+<div id="auth-screen" class="auth-screen">
+    <div class="auth-ocean">
+        <div class="bubble b1"></div><div class="bubble b2"></div>
+        <div class="bubble b3"></div><div class="bubble b4"></div>
+        <div class="bubble b5"></div>
+        <div class="coral-bg">🪸</div>
+    </div>
+
+    <div class="auth-panel">
+        <div class="auth-logo">
+            <span class="logo-coral">🪸</span>
+            <div>
+                <div class="logo-name">Coral Space</div>
+                <div class="logo-tagline">Your space grows as you do.</div>
+            </div>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="login-card" class="auth-card">
+            <h2>Welcome back</h2>
+            <p class="auth-sub">Dive back into your reef.</p>
+            <div id="login-err" class="alert-err hidden"></div>
+            <div class="field"><label>USERNAME</label>
+                <input id="l-user" type="text" placeholder="your username" autocomplete="username">
+            </div>
+            <div class="field"><label>PASSWORD</label>
+                <div class="pw-wrap">
+                    <input id="l-pass" type="password" placeholder="your password" autocomplete="current-password">
+                    <button class="eye" onclick="togglePw('l-pass',this)">👁</button>
+                </div>
+            </div>
+            <button class="btn-primary" onclick="login()">
+                <span class="btn-label">Log In</span><span class="btn-spin hidden"></span>
+            </button>
+            <p class="auth-switch">New here? <a href="#" onclick="show('register-card','login-card')">Create account</a></p>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="register-card" class="auth-card hidden">
+            <h2>Join the reef</h2>
+            <p class="auth-sub">A calmer internet starts here.</p>
+            <div id="reg-err" class="alert-err hidden"></div>
+            <div class="field"><label>EMAIL</label>
+                <input id="r-email" type="email" placeholder="you@example.com">
+            </div>
+            <div class="field"><label>USERNAME</label>
+                <input id="r-user" type="text" placeholder="choose a username">
+            </div>
+            <div class="field"><label>PASSWORD</label>
+                <div class="pw-wrap">
+                    <input id="r-pass" type="password" placeholder="min 6 characters">
+                    <button class="eye" onclick="togglePw('r-pass',this)">👁</button>
+                </div>
+            </div>
+            <button class="btn-primary" onclick="register()">
+                <span class="btn-label">Create Account</span><span class="btn-spin hidden"></span>
+            </button>
+            <p class="auth-switch">Already a member? <a href="#" onclick="show('login-card','register-card')">Log In</a></p>
+        </div>
+
+        <!-- OTP VERIFY -->
+        <div id="otp-card" class="auth-card hidden">
+            <div class="otp-icon">📧</div>
+            <h2>Check your email</h2>
+            <p class="auth-sub">We sent a 6-digit code to <strong id="otp-email-display"></strong></p>
+            <div id="otp-err" class="alert-err hidden"></div>
+            <div class="otp-inputs">
+                <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,0)">
+                <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,1)">
+                <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,2)">
+                <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,3)">
+                <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,4)">
+                <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" oninput="otpMove(this,5)">
+            </div>
+            <button class="btn-primary" onclick="verifyOtp()">
+                <span class="btn-label">Verify & Enter</span><span class="btn-spin hidden"></span>
+            </button>
+            <p class="auth-switch">Didn't get it? <a href="#" onclick="resendOtp()">Resend code</a></p>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APP
+═══════════════════════════════════════════ -->
+<div id="app" class="app hidden">
+
+    <!-- LEFT: Reef icon strip -->
+    <div class="reef-strip">
+        <div class="reef-strip-top">
+            <div class="reef-home-btn active" title="Home" onclick="showHome()">🌊</div>
+            <div class="strip-divider"></div>
+            <div id="reef-icons"></div>
+        </div>
+        <div class="reef-strip-bottom">
+            <div class="strip-btn" title="Join a Reef" onclick="openJoinModal()">＋</div>
+            <div class="strip-btn" title="Create a Reef" onclick="openCreateModal()">🪸</div>
+            <div class="my-avatar-btn" id="strip-avatar" title="Profile" onclick="openProfileModal()"></div>
+        </div>
+    </div>
+
+    <!-- LEFT: Sidebar (channels / DM list) -->
+    <div class="sidebar" id="sidebar">
+        <!-- Reef header -->
+        <div class="sidebar-header" id="sidebar-header">
+            <span id="sidebar-reef-name">🌊 Coral Space</span>
+            <button class="icon-btn" id="sidebar-code-btn" title="Copy join code" style="display:none" onclick="copyJoinCode()">🔗</button>
+        </div>
+
+        <div id="sidebar-content">
+            <!-- Home: DMs + public reefs -->
+            <div id="home-sidebar">
+                <div class="sidebar-section-label">DIRECT MESSAGES</div>
+                <div id="dm-list"></div>
+                <div class="sidebar-section-label" style="margin-top:16px">DISCOVER REEFS</div>
+                <div id="public-reef-list"></div>
+            </div>
+
+            <!-- Reef: channel list -->
+            <div id="reef-sidebar" class="hidden">
+                <div class="sidebar-section-label">TEXT CHANNELS</div>
+                <div id="channel-list"></div>
+                <div class="sidebar-section-label" style="margin-top:16px">MEMBERS</div>
+                <div id="member-list-sidebar"></div>
+            </div>
+        </div>
+
+        <!-- User bar -->
+        <div class="user-bar">
+            <div class="user-bar-avatar" id="ub-avatar"></div>
+            <div class="user-bar-info">
+                <div class="user-bar-name" id="ub-name"></div>
+                <div class="user-bar-role" id="ub-role"></div>
+            </div>
+            <button class="icon-btn" title="Logout" onclick="logout()">⎋</button>
+        </div>
+    </div>
+
+    <!-- MAIN: Chat area -->
+    <div class="chat-area" id="chat-area">
+        <!-- Home screen -->
+        <div id="home-view" class="home-view">
+            <div class="home-hero">
+                <div class="home-coral">🪸</div>
+                <h1>Welcome to <span class="coral-text">Coral Space</span></h1>
+                <p>A calmer internet. Real connections. Your reef, your rules.</p>
+                <div class="home-actions">
+                    <button class="btn-primary" onclick="openJoinModal()">Join a Reef</button>
+                    <button class="btn-secondary" onclick="openCreateModal()">Create your Reef</button>
+                </div>
+            </div>
+            <div class="home-stats" id="home-stats"></div>
+        </div>
+
+        <!-- Chat view -->
+        <div id="chat-view" class="hidden" style="display:flex;flex-direction:column;height:100%">
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <span class="ch-prefix" id="ch-prefix">#</span>
+                    <span class="ch-name" id="ch-name">general</span>
+                    <div class="heat-badge" id="heat-badge" title="Channel activity"></div>
+                </div>
+                <div class="chat-header-right" id="chat-header-right"></div>
+            </div>
+            <div class="messages" id="messages"></div>
+            <div class="input-area">
+                <div class="typing-row" id="typing-row"></div>
+                <div class="input-row">
+                    <textarea id="msg-input" placeholder="Message..." rows="1"
+                        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+                    <button class="send-btn" onclick="sendMsg()">
+                        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Members panel (reef view) -->
+    <div class="members-panel" id="members-panel">
+        <div class="members-panel-header">MEMBERS</div>
+        <div id="members-panel-list"></div>
+    </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Join Reef Modal -->
+<div id="join-modal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header"><h3>Join a Reef</h3><button onclick="closeModal('join-modal')">✕</button></div>
+        <p class="modal-sub">Enter the 8-character reef code shared by someone in the community.</p>
+        <div class="field">
+            <label>REEF CODE</label>
+            <input id="join-code" type="text" placeholder="XXXX-XXXX" maxlength="9"
+                oninput="formatCode(this)" style="font-family:monospace;font-size:20px;letter-spacing:2px;text-align:center">
+        </div>
+        <div id="join-err" class="alert-err hidden"></div>
+        <button class="btn-primary" onclick="joinReef()" style="width:100%">Dive In 🌊</button>
+    </div>
+</div>
+
+<!-- Create Reef Modal -->
+<div id="create-modal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header"><h3>Create a Reef</h3><button onclick="closeModal('create-modal')">✕</button></div>
+        <div class="field"><label>REEF NAME</label>
+            <input id="cr-name" type="text" placeholder="My awesome reef" maxlength="30">
+        </div>
+        <div class="field"><label>DESCRIPTION</label>
+            <input id="cr-desc" type="text" placeholder="What's this reef about?" maxlength="120">
+        </div>
+        <div class="field"><label>ICON EMOJI</label>
+            <input id="cr-emoji" type="text" placeholder="🪸" maxlength="2" style="font-size:24px;text-align:center;width:60px">
+        </div>
+        <div class="field"><label>BANNER COLOR</label>
+            <input id="cr-color" type="color" value="#ff6b4a" style="width:60px;height:36px;border:none;cursor:pointer">
+        </div>
+        <div class="field toggle-field">
+            <label>MAKE PUBLIC</label>
+            <label class="toggle"><input type="checkbox" id="cr-public"><span class="toggle-slider"></span></label>
+        </div>
+        <div id="create-err" class="alert-err hidden"></div>
+        <button class="btn-primary" onclick="createReef()" style="width:100%">Create Reef 🪸</button>
+    </div>
+</div>
+
+<!-- Profile Modal -->
+<div id="profile-modal" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header"><h3>Your Profile</h3><button onclick="closeModal('profile-modal')">✕</button></div>
+        <div class="profile-avatar-big" id="pm-avatar"></div>
+        <div style="text-align:center;margin-bottom:20px">
+            <div style="font-size:20px;font-weight:700;color:#e6edf3" id="pm-username"></div>
+            <div class="role-badge" id="pm-role"></div>
+        </div>
+        <div class="field"><label>BIO</label>
+            <input id="pm-bio" type="text" placeholder="Tell the reef about yourself..." maxlength="100">
+        </div>
+        <div class="field"><label>AVATAR COLOR</label>
+            <input id="pm-color" type="color" style="width:60px;height:36px;border:none;cursor:pointer">
+        </div>
+        <button class="btn-primary" onclick="saveProfile()" style="width:100%">Save Changes</button>
+        <div style="margin-top:12px;text-align:center">
+            <a href="#" onclick="logout()" style="color:#ed4245;font-size:13px">Sign out</a>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+<script src="/js/coral.js"></script>
+</body>
+</html>
